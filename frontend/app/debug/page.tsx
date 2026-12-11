@@ -25,11 +25,11 @@ function NewDebugForm() {
   useEffect(() => {
     api.listRepositories().then((list) => {
       setRepos(list);
-      if (!repositoryId && list.length > 0) {
+      if (!initialRepoId && list.length > 0) {
         setRepositoryId(list[0].id);
       }
     });
-  }, [repositoryId]);
+  }, [initialRepoId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

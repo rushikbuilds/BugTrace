@@ -81,8 +81,10 @@ async def stream_debug_session(
     event_bus = get_event_bus()
 
     async def event_generator():
-        seen_count = len(session.events)
+        seen: set[tuple[str, str, str]] = set()
         for evt in session.events:
+            key = (str(evt.get("event")), str(evt.get("timestamp")), str(evt.get("message")))
+            seen.add(key)
             yield {"event": evt.get("event", "agent_progress"), "data": json.dumps(evt)}
 
         if session.status in {
@@ -93,9 +95,10 @@ async def stream_debug_session(
             return
 
         async for evt in event_bus.subscribe(f"debug:{session_id}"):
-            if seen_count > 0:
-                # Re-check avoids replaying events already emitted before subscribe
-                pass
+            key = (str(evt.get("event")), str(evt.get("timestamp")), str(evt.get("message")))
+            if key in seen:
+                continue
+            seen.add(key)
             yield {"event": evt.get("event", "agent_progress"), "data": json.dumps(evt)}
 
     return EventSourceResponse(event_generator())

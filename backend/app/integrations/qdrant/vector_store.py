@@ -27,9 +27,10 @@ class QdrantVectorStore:
     ) -> None:
         self.collection_name = collection_name
         self.vector_size = vector_size
+        self._is_remote = url.startswith("http://") or url.startswith("https://")
         if url == ":memory:":
             self.client = QdrantClient(location=":memory:")
-        elif url.startswith("http://") or url.startswith("https://"):
+        elif self._is_remote:
             self.client = QdrantClient(url=url, api_key=api_key or None)
         else:
             self.client = QdrantClient(path=url)
@@ -47,22 +48,22 @@ class QdrantVectorStore:
                     distance=qmodels.Distance.COSINE,
                 ),
             )
-            for field_name in (
-                "repository_id",
-                "file_path",
-                "language",
-                "symbol_type",
-                "symbol_name",
-            ):
-                try:
-                    self.client.create_payload_index(
-                        collection_name=self.collection_name,
-                        field_name=field_name,
-                        field_schema=qmodels.PayloadSchemaType.KEYWORD,
-                    )
-                except Exception:
-                    # In-memory Qdrant ignores payload index creation cleanly
-                    pass
+            if self._is_remote:
+                for field_name in (
+                    "repository_id",
+                    "file_path",
+                    "language",
+                    "symbol_type",
+                    "symbol_name",
+                ):
+                    try:
+                        self.client.create_payload_index(
+                            collection_name=self.collection_name,
+                            field_name=field_name,
+                            field_schema=qmodels.PayloadSchemaType.KEYWORD,
+                        )
+                    except Exception:
+                        pass
         self._initialized = True
 
     def upsert_chunks(self, chunks: list[CodeChunk], vectors: list[list[float]]) -> int:

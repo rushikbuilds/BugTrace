@@ -159,7 +159,7 @@ async def _load_log_text(ctx: ToolContext, args: LogInputArgs) -> str:
         return args.log_content
     if ctx.session_id:
         logs = await ctx.doc_store.find("logs", filters={"session_id": ctx.session_id}, limit=10)
-        return "\n".join(str(l.get("content", "")) for l in logs)
+        return "\n".join(str(entry.get("content", "")) for entry in logs)
     return ""
 
 

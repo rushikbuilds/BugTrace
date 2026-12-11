@@ -442,7 +442,7 @@ class OrchestratorAgent:
                     "unverified_assumptions": data.get("unverified_assumptions") or [],
                     "alternative_explanations": data.get("alternative_explanations") or [],
                 },
-                limitations=[str(l) for l in (data.get("limitations") or [])] + contradictions,
+                limitations=[str(item) for item in (data.get("limitations") or [])] + contradictions,
                 indexed_commit=indexed_commit,
                 token_usage=TokenUsage(
                     prompt_tokens=total_usage.prompt_tokens + res.token_usage.prompt_tokens,

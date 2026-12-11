@@ -2,6 +2,8 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { RootCauseReportView } from "@/components/RootCauseReportView";
 import { RegisterRepoForm } from "@/components/RegisterRepoForm";
+import { StatusBadge } from "@/components/StatusBadge";
+import { Navbar } from "@/components/Navbar";
 import type { RootCauseReport } from "@/types";
 
 vi.mock("@/services/api", () => ({
@@ -118,5 +120,21 @@ describe("RegisterRepoForm", () => {
     await waitFor(() => {
       expect(onRegistered).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe("StatusBadge and Navbar", () => {
+  it("renders status badges and navigation links", () => {
+    render(
+      <div>
+        <Navbar />
+        <StatusBadge status="READY" />
+        <StatusBadge status="inconclusive" />
+      </div>
+    );
+    expect(screen.getByText("AI Root Cause Analyzer")).toBeInTheDocument();
+    expect(screen.getByText("Read-Only Safe Mode")).toBeInTheDocument();
+    expect(screen.getByText("READY")).toBeInTheDocument();
+    expect(screen.getByText("inconclusive")).toBeInTheDocument();
   });
 });

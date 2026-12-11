@@ -99,8 +99,20 @@ class BaseInvestigationAgent:
         tool_map = {t.name: t for t in tools}
 
         if not self.llm_service.is_configured:
-            finding = await self.deterministic_fallback(ctx, task, user_query, options)
-            return finding, TokenUsage()
+            try:
+                finding = await self.deterministic_fallback(ctx, task, user_query, options)
+                return finding, TokenUsage()
+            except Exception as exc:
+                logger.exception("Agent %s failed during deterministic fallback", self.agent_name)
+                return (
+                    AgentFinding(
+                        agent=self.agent_name,
+                        finding=f"Agent {self.agent_name} encountered an execution error.",
+                        error=str(exc),
+                        confidence=0.0,
+                    ),
+                    TokenUsage(),
+                )
 
         async def _execute_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             tool = tool_map.get(name)
